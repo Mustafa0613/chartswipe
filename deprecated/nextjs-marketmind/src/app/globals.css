@@ -1,0 +1,446 @@
+@import "tailwindcss";
+
+:root,
+html[data-mode="light"] {
+  --bg: #f4f5f7;
+  --white: #ffffff;
+  --blue: #2563eb;
+  --blue-soft: #eff6ff;
+  --blue-hover: #1d4ed8;
+  --red: #ef4444;
+  --red-soft: #fef2f2;
+  --success: #22c55e;
+  --success-soft: #f0fdf4;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --ink: #111827;
+  --ink-soft: #6b7280;
+  --ink-muted: #9ca3af;
+  --gold: #f59e0b;
+  --gold-soft: #fffbeb;
+
+  --purple: var(--blue);
+  --purple-deep: var(--blue);
+  --purple-soft: var(--blue-soft);
+  --blue-deep: var(--blue);
+  --gray: var(--border);
+  --gray-deep: var(--border-strong);
+  --danger: var(--red);
+  --danger-deep: var(--red);
+  --success-deep: var(--success);
+  --bg-elevated: var(--white);
+  --bg-deep: var(--bg);
+
+  --shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
+  --shadow-lg: 0 16px 40px rgba(17, 24, 39, 0.1);
+  --radius: 22px;
+  --radius-pill: 999px;
+
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --scrollbar: #d1d5db;
+  --chart-grid: #e8e8ee;
+  --chart-fog: #f4f5f7;
+}
+
+html[data-mode="dark"] {
+  --bg: #0f1218;
+  --white: #171b24;
+  --blue: #60a5fa;
+  --blue-soft: #1a2336;
+  --blue-hover: #93c5fd;
+  --red: #f87171;
+  --red-soft: #2a1719;
+  --success: #4ade80;
+  --success-soft: #14241a;
+  --border: #2a3140;
+  --border-strong: #3b4458;
+  --ink: #f3f4f6;
+  --ink-soft: #9ca3af;
+  --ink-muted: #6b7280;
+  --gold: #fbbf24;
+  --gold-soft: #2a2110;
+
+  --purple: var(--blue);
+  --purple-deep: var(--blue);
+  --purple-soft: var(--blue-soft);
+  --blue-deep: var(--blue);
+  --gray: var(--border);
+  --gray-deep: var(--border-strong);
+  --danger: var(--red);
+  --danger-deep: var(--red);
+  --success-deep: var(--success);
+  --bg-elevated: var(--white);
+  --bg-deep: #0a0c10;
+
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --scrollbar: #3b4458;
+  --chart-grid: #2a3140;
+  --chart-fog: #12161f;
+}
+
+/* Accent packs (override primary blue tokens) */
+html[data-accent="ocean"] {
+  --blue: #2563eb;
+  --blue-soft: #eff6ff;
+  --blue-hover: #1d4ed8;
+}
+html[data-mode="dark"][data-accent="ocean"] {
+  --blue: #60a5fa;
+  --blue-soft: #1a2336;
+  --blue-hover: #93c5fd;
+}
+
+html[data-accent="cherry"] {
+  --blue: #e11d48;
+  --blue-soft: #fff1f2;
+  --blue-hover: #be123c;
+}
+html[data-mode="dark"][data-accent="cherry"] {
+  --blue: #fb7185;
+  --blue-soft: #2a1520;
+  --blue-hover: #fda4af;
+}
+
+html[data-accent="mint"] {
+  --blue: #0d9488;
+  --blue-soft: #f0fdfa;
+  --blue-hover: #0f766e;
+}
+html[data-mode="dark"][data-accent="mint"] {
+  --blue: #2dd4bf;
+  --blue-soft: #122422;
+  --blue-hover: #5eead4;
+}
+
+html[data-accent="sunset"] {
+  --blue: #ea580c;
+  --blue-soft: #fff7ed;
+  --blue-hover: #c2410c;
+}
+html[data-mode="dark"][data-accent="sunset"] {
+  --blue: #fb923c;
+  --blue-soft: #2a1c12;
+  --blue-hover: #fdba74;
+}
+
+html[data-accent="violet"] {
+  --blue: #7c3aed;
+  --blue-soft: #f5f3ff;
+  --blue-hover: #6d28d9;
+}
+html[data-mode="dark"][data-accent="violet"] {
+  --blue: #a78bfa;
+  --blue-soft: #1f1830;
+  --blue-hover: #c4b5fd;
+}
+
+html[data-accent="slate"] {
+  --blue: #475569;
+  --blue-soft: #f1f5f9;
+  --blue-hover: #334155;
+}
+html[data-mode="dark"][data-accent="slate"] {
+  --blue: #94a3b8;
+  --blue-soft: #1a2029;
+  --blue-hover: #cbd5e1;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+html[data-mode="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.font-pixel {
+  font-family: var(--font-body);
+  letter-spacing: 0.02em;
+  font-weight: 800;
+  text-transform: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+  color: var(--ink);
+}
+
+.app-shell {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.app-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Play desk: fill the phone and never scroll */
+.app-content:has(.tape) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.app-content:has(.tape) > * {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+@media (max-width: 899px) {
+  .app-shell:has(.tape) {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+/*
+ * Desktop: render the app inside an iPhone 17 Pro–sized device frame
+ * (CSS viewport 402×874, ~19.5:9). `transform` makes the frame the
+ * containing block for `position: fixed` children (bottom nav, modals,
+ * toasts) so they stay inside the phone. Scrolling lives on .app-content
+ * so the nav stays pinned.
+ */
+@media (min-width: 900px) {
+  body {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px;
+    background:
+      radial-gradient(
+        1200px 800px at 50% -10%,
+        color-mix(in srgb, var(--blue) 12%, transparent),
+        transparent 70%
+      ),
+      var(--bg-deep, #0b0d12);
+  }
+
+  .app-shell {
+    /* iPhone 17 Pro logical viewport — scale down if the desk is short */
+    --phone-w: 402;
+    --phone-h: 874;
+    height: min(calc(var(--phone-h) * 1px), calc(100dvh - 48px));
+    width: auto;
+    aspect-ratio: var(--phone-w) / var(--phone-h);
+    max-width: calc(var(--phone-w) * 1px);
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 47px;
+    border: 1px solid var(--border);
+    box-shadow:
+      0 0 0 10px #14161c,
+      0 0 0 11px rgba(255, 255, 255, 0.08),
+      0 40px 80px -20px rgba(0, 0, 0, 0.65);
+    transform: translateZ(0);
+  }
+
+  .app-content {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .app-content:has(.tape) {
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .app-content::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Viewport-height utilities should fill the phone, not the desktop window */
+  .app-shell .min-h-dvh {
+    min-height: 100%;
+  }
+
+  .app-shell .h-dvh {
+    height: 100%;
+  }
+
+  .app-shell .max-h-\[85dvh\] {
+    max-height: 85%;
+  }
+}
+
+/*
+ * TAPE — the trading screen. Always near-black so the chart is the screen and
+ * the HUD floats over it, independent of the app's light/dark theme.
+ */
+.tape {
+  --tape-bg: #06070a;
+  --tape-panel: rgba(255, 255, 255, 0.035);
+  --tape-line: rgba(255, 255, 255, 0.09);
+  --tape-line-soft: rgba(255, 255, 255, 0.055);
+  --tape-text: #e8ecf4;
+  --tape-dim: #7b8496;
+  --tape-faint: #4d5566;
+  --tape-long: #22c55e;
+  --tape-short: #ef4444;
+  --tape-skip: #f5b544;
+  --tape-accent: #7b7bff;
+
+  background: var(--tape-bg);
+  color: var(--tape-text);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  overscroll-behavior: none;
+  height: 100%;
+  min-height: 0;
+}
+
+.tape-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Micro caps label — the small tracked-out headers in the HUD */
+.tape-label {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tape-dim);
+}
+
+.tape-card {
+  background: var(--tape-panel);
+  border: 1px solid var(--tape-line);
+  border-radius: 14px;
+}
+
+.tape-chip {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tape-dim);
+  border: 1px solid var(--tape-line);
+  border-radius: 7px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+/* Diagonal hatch for the unknown future zone */
+.tape-hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.05) 0px,
+    rgba(255, 255, 255, 0.05) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+}
+
+/* Map common Tailwind whites onto themed surface tokens */
+html[data-mode="dark"] .bg-white {
+  background-color: var(--white) !important;
+}
+html[data-mode="dark"] .hover\:bg-white:hover {
+  background-color: var(--white) !important;
+}
+html[data-mode="dark"] .border-white {
+  border-color: var(--border-strong) !important;
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+.streak-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.float-y {
+  animation: float-y 3.2s ease-in-out infinite;
+}
+
+.xp-gradient {
+  background: linear-gradient(90deg, var(--blue), color-mix(in srgb, var(--blue) 55%, white));
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 999px;
+}
+
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.game-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.game-card-purple,
+.game-card-blue {
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
