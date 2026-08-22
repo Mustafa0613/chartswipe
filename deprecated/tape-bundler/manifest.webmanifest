@@ -1,0 +1,10 @@
+{
+  "name": "TAPE",
+  "short_name": "TAPE",
+  "description": "The daily chart game",
+  "display": "standalone",
+  "background_color": "#05060B",
+  "theme_color": "#05060B",
+  "start_url": ".",
+  "lang": "en"
+}

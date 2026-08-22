@@ -1,5 +1,8 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# TAPE (Capacitor)
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+Live product is the Vite TAPE app in `src/`, built into `www/` and wrapped by Capacitor for iOS.
+
+- **Do not** treat the repo root as a Next.js app.
+- Next.js MarketMind lives in `deprecated/nextjs-marketmind/`.
+- The previous Claude Design bundler lives in `deprecated/tape-bundler/` (reference only).
+- Visual/gameplay spec: `design/tape-export.html` and `design/tape-template.html`.

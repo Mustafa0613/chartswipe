@@ -1,5 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
@@ -13,12 +11,14 @@
 # testing
 /coverage
 
-# next.js
-/.next/
+# next.js (deprecated tree)
+.next/
 /out/
 
-# production
+# production / capacitor webDir
 /build
+/www
+/dist
 
 # misc
 .DS_Store
@@ -30,8 +30,13 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env and secrets
+.env
+.env.*
+!.env.example
+public/mdc.json
+ios/secrets.xcconfig
+src/native/mdc-key.ts
 
 # vercel
 .vercel
@@ -40,6 +45,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# vite/other build
-dist/
+deprecated/tape-bundler/_extracted/*.woff2
+deprecated/tape-bundler/_extracted/*.js
 
+design/_css.css
+design/_logic.js
+_tmp_export_template.html
