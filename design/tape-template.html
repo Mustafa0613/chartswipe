@@ -905,6 +905,7 @@ a{color:#8A9CFF;text-decoration:none}a:hover{color:#B6A2FF}
           </svg>
 
           <div style="position:absolute;inset:0;z-index:12;pointer-events:none">
+            <span style="position:absolute;left:90%;top:{{ axisHintTop }};font:800 7px 'Manrope';letter-spacing:.16em;color:#5A6478;white-space:nowrap">VS CUT</span>
             <sc-for list="{{ axis }}" as="a" hint-placeholder-count="5">
               <span style="position:absolute;left:90%;top:{{ a.top }};transform:translateY(-50%);font:400 8.6px 'DM Mono';color:#5A6478;white-space:nowrap">{{ a.label }}</span>
             </sc-for>
@@ -1959,7 +1960,7 @@ class Component extends DCLogic {
     });
     if (view === 'run') {
       const plays = this.state.plays + 1;
-      const coach = plays <= 3;
+      const coach = plays === 1;
       this.setState({ plays: plays, coach: coach });
       clearTimeout(this.ct);
       if (coach) { this.setState({ tLeft: this.timerSecs() }); this.ct = setTimeout(() => this.endCoach(), 9400); return; }
@@ -2475,6 +2476,7 @@ class Component extends DCLogic {
       scrollX: +scrollX.toFixed(2),
       scrollTrans: s.reveal > 0 ? 'transform ' + (this.revMs() + 14) + 'ms cubic-bezier(.32,0,.28,1)' : 'none',
       candles: candles, grid: grid, axis: axis,
+      axisHintTop: ((B.p0 + 6) / 844 * 100).toFixed(2) + '%',
       showEma: pk.ind.ema, showBoll: pk.ind.bb,
       ema20: pk.ind.ema ? this.path(pk.ema20, g.X, g.Y, g.ws, g.lastIdx) : '',
       ema50: pk.ind.ema ? this.path(pk.ema50, g.X, g.Y, g.ws, g.lastIdx) : '',
@@ -2511,7 +2513,7 @@ class Component extends DCLogic {
       sealBg: pk.ret >= 0 ? '#0A1912' : '#1A0A10',
       coachOn: s.coach && s.phase === 'observe' && s.round === 0,
       endCoach: () => this.endCoach(),
-      coachLabel: 'Play ' + s.plays + ' of 3 · shown while you learn',
+      coachLabel: 'First ladder · tap anywhere when you are ready',
       bigWin: s.phase === 'result' && s.correct === true && s.wagerPct >= 0.3,
       bigLoss: s.phase === 'result' && s.correct === false && s.wagerPct >= 0.3,
       showResolve: showRes, resX: +resX.toFixed(1), resLineY: +resBot.toFixed(1), resLineBot: B.m1 + 8,
@@ -2567,7 +2569,7 @@ class Component extends DCLogic {
       deltaLabel: this.signed(s.delta),
       deltaColor: s.delta > 0 ? C.bull : s.delta < 0 ? C.bear : C.amber,
       wagerOnly: s.direction === 'NoTrade' ? '—' : this.money(s.wager),
-      multLabel: pk.payout.toFixed(1) + '×',
+      multLabel: s.direction === 'NoTrade' ? 'no wager' : pk.payout.toFixed(1) + '× wager',
       crowdLabel: pk.crowd + '% got it', insight: pk.insight,
       nextLabel: s.busted ? 'See the damage' : s.round + 1 >= 10 ? 'See session recap' : 'Next chart',
 

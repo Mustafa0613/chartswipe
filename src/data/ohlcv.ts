@@ -2,27 +2,51 @@ export type Bar = { o: number; h: number; l: number; c: number; v: number; t: st
 
 export type Tf = "5m" | "1H" | "4H" | "1D";
 
-export function warehouseTf(tf: Tf): "5m" | "4h" | "daily" {
-  if (tf === "5m") return "5m";
+export function warehouseTf(tf: Tf): "1m" | "4h" | "daily" {
   if (tf === "4H") return "4h";
   if (tf === "1D") return "daily";
-  return "5m"; // 1H is resampled from 5m
+  return "1m"; // 5m and 1H — warehouse 5m is empty
+}
+
+function bucketStart(iso: string, minutes: number): string {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return iso;
+  const ms = minutes * 60 * 1000;
+  return new Date(Math.floor(d.getTime() / ms) * ms).toISOString();
+}
+
+function resample(bars: Bar[], minutes: number): Bar[] {
+  const buckets = new Map<string, Bar[]>();
+  const order: string[] = [];
+  for (const b of bars) {
+    const k = bucketStart(b.t, minutes);
+    let slice = buckets.get(k);
+    if (!slice) {
+      slice = [];
+      buckets.set(k, slice);
+      order.push(k);
+    }
+    slice.push(b);
+  }
+  return order.map((k) => {
+    const slice = buckets.get(k)!;
+    return {
+      t: k,
+      o: slice[0].o,
+      h: Math.max(...slice.map((x) => x.h)),
+      l: Math.min(...slice.map((x) => x.l)),
+      c: slice[slice.length - 1].c,
+      v: slice.reduce((s, x) => s + (x.v || 0), 0),
+    };
+  });
+}
+
+export function resampleTo5m(bars: Bar[]): Bar[] {
+  return resample(bars, 5);
 }
 
 export function resampleTo1H(bars: Bar[]): Bar[] {
-  const out: Bar[] = [];
-  for (let i = 0; i + 11 < bars.length; i += 12) {
-    const slice = bars.slice(i, i + 12);
-    out.push({
-      t: slice[0].t,
-      o: slice[0].o,
-      h: Math.max(...slice.map((b) => b.h)),
-      l: Math.min(...slice.map((b) => b.l)),
-      c: slice[slice.length - 1].c,
-      v: slice.reduce((s, b) => s + (b.v || 0), 0),
-    });
-  }
-  return out;
+  return resample(bars, 60);
 }
 
 export function parseBars(raw: unknown): Bar[] {

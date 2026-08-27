@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { Screens } from "./ui/Screens";
+import { Auth } from "./ui/Auth";
 import { useTape } from "./game/useTape";
 import { useEffect } from "react";
 
@@ -30,15 +31,10 @@ export default function App() {
           </div>
         </div>
       )}
-      <Screens v={v} />
-      {state.tapeLoading && (
-        <div className="loadveil">
-          <div style={{ font: "800 11px Manrope", letterSpacing: ".28em", color: "#8892A6" }}>LOADING TAPE</div>
-          <div style={{ font: "800 28px Outfit", marginTop: 10 }}>Pulling the datamart</div>
-          <p style={{ font: "400 13px/1.5 Manrope", color: "#9AA6BD", marginTop: 10, maxWidth: 280 }}>
-            Historical OHLCV and indicators from AlgoBrute. Backup charts stand in if a symbol is short.
-          </p>
-        </div>
+      {!state.authChecked ? null : state.view === "auth" ? (
+        <Auth key={state.authMode === "login" ? "login" : "signup"} engine={engine} mode={state.authMode === "login" ? "login" : "signup"} />
+      ) : (
+        <Screens v={v} />
       )}
     </div>
   );

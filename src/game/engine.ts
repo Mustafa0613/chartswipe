@@ -1,7 +1,18 @@
 // @ts-nocheck
 /* Port of design/_logic.js (original TAPE export). */
 import { buzzNative } from "../native/haptics";
-import { warehouseChart } from "../data/session";
+import { warehouseChart, dayKey, mixSeed } from "../data/session";
+import { dailyToPk, fetchTapeDay, fetchTapeNext, markPlayedLocal, playedLocal, playerId, postTapePlayed } from "../data/daily";
+import { saveSession, updateNick } from "../native/auth";
+
+const TAPE_WAIT = [
+  { k: 'WHY TAPE', l: 'Stock prices used to print on a paper ribbon as they traded. Traders called it the tape. You still read it — without the paper.', by: '' },
+  { k: 'WHY TAPE', l: 'Ticker tape was the live feed of the 19th century. TAPE is named for that ribbon, not the adhesive.', by: '' },
+  { k: 'THE TICKER', l: '“I never argue with the tape.”', by: 'Jesse Livermore' },
+  { k: 'THE TICKER', l: '“Markets are never wrong — opinions often are.”', by: 'Jesse Livermore' },
+  { k: 'THE TICKER', l: '“Price is what you pay. Value is what you get.”', by: 'Warren Buffett' },
+  { k: 'THE TICKER', l: '“Be fearful when others are greedy, and greedy when others are fearful.”', by: 'Warren Buffett' },
+];
 
 
 export class TapeEngine {
@@ -21,7 +32,7 @@ export class TapeEngine {
     };
     this.applyCfg(cfg);
     this.state = {
-      view: (props && props.skipIntro) ? 'ready' : 'intro', tab: 'play', phase: 'observe',
+      view: 'intro', tab: 'play', phase: 'observe',
       round: 0, bank: this.START, results: [], reveal: 0,
       dx: 0, dy: 0, dragging: false, fly: null,
       direction: null, wager: 0, wagerPct: 0, correct: null, delta: 0,
@@ -29,10 +40,14 @@ export class TapeEngine {
       cfg: cfg, tLeft: 0, timedOut: false, cardPg: 0, cards: 14,
       handleSet: false, handle: 'KESTREL_88', handleDraft: 'KESTREL_88',
       gcOn: false, gcSheet: false, backedUp: false, saveDeclined: false,
-      askIn: 0, delConfirm: false, toast: '', plays: 0, coach: false, tapeLoading: false, tapeReady: false
+      askIn: 0, delConfirm: false, toast: '', plays: 0, coach: false, tapeLoading: false, tapeReady: false,
+      signedIn: false, email: '', displayName: '', authChecked: false, renamingHandle: false, authMode: 'signup', isGuest: false,
+      tapeDate: '', lotsTotal: 0, lotsPlayed: 0, lotsLeft: null, bookDone: false, tapeLotId: null
     };
     this.sp = { x: 0, y: 0 }; this.busy = false; this.tapeGen = 0;
-    this.loadTape();
+    this.guestId = '';
+    this.skipLots = new Set();
+    this.waitCopy = { k: 'WHY TAPE', l: 'Stock prices used to print on a paper ribbon as they traded. Traders called it the tape.', by: '' };
   }
   componentWillUnmount() { clearTimeout(this.t); clearInterval(this.iv); clearTimeout(this.tt); clearTimeout(this.ct); }
   suggestHandle() {
@@ -48,6 +63,25 @@ export class TapeEngine {
     this.setState({ toast: msg });
     this.tt = setTimeout(() => this.setState({ toast: '' }), 2400);
   }
+  enterSession(rec) {
+    this.setState({
+      signedIn: true, isGuest: !!rec.isGuest, email: rec.email || '', displayName: rec.name,
+      handle: rec.nick, handleDraft: rec.nick, handleSet: true,
+      view: 'ready', tab: 'play', authChecked: true, renamingHandle: false
+    });
+    this.refreshBook();
+  }
+  async continueGuest() {
+    const nick = this.state.handleSet ? this.state.handle : this.suggestHandle();
+    const rec = { email: '', name: 'Guest', nick, isGuest: true };
+    await saveSession(rec);
+    this.enterSession(rec);
+  }
+  async signOut() {
+    await saveSession(null);
+    this.setState({ signedIn: false, isGuest: false, email: '', displayName: '', view: 'intro', tab: 'play', renamingHandle: false });
+    this.refreshBook();
+  }
 
   /* ---------- configuration ---------- */
   applyCfg(cfg) {
@@ -56,12 +90,13 @@ export class TapeEngine {
     this.VOLK = { Rookie: 0.8, Trader: 1, Desk: 1.35 }[cfg.diff];
     this.PAYK = { Rookie: 1, Trader: 1.15, Desk: 1.35 }[cfg.diff];
     this.rc = null;
-    this.charts = this.buildSession();
+    this.charts = this.buildSession(mixSeed(dayKey(), cfg.diff, cfg.tf, cfg.horizon));
   }
   setCfg(patch) {
     const cfg = Object.assign({}, this.state.cfg, patch);
     this.applyCfg(cfg);
-    this.setState({ cfg: cfg, round: 0, results: [], bank: this.START, reveal: 0, tapeLoading: true }); this.loadTape();
+    this.setState({ cfg: cfg, round: 0, results: [], bank: this.START, reveal: 0 });
+    this.refreshBook();
   }
   toggleList(key, val, allVal) {
     const cur = this.state.cfg[key]; let arr = cur.slice();
@@ -215,16 +250,16 @@ export class TapeEngine {
     const oc = ret >= 0 ? 'Long' : 'Short';
     const lined = (trend === 'up' && oc === 'Long') || (trend === 'down' && oc === 'Short');
     const IDS = [
-      ['VRDN', 'Verdane Systems', 'Industrials', 'Mid cap', 'Equity', '2019 · Q3'],
-      ['HLXM', 'Helix Materials', 'Materials', 'Small cap', 'Equity', '2016 · Q1'],
-      ['XSEM', 'Semis Select Fund', 'Technology', 'Sector basket', 'ETF', '2021 · Q4'],
-      ['KTSU', 'Katsu Foods', 'Consumer', 'Mid cap', 'Equity', '2014 · Q2'],
-      ['NVLR', 'Novalar Energy', 'Energy', 'Large cap', 'Equity', '2018 · Q2'],
-      ['ZPHR', 'Zephyr Air', 'Transport', 'Small cap', 'Equity', '2022 · Q1'],
-      ['XREG', 'Regional Banks Fund', 'Financials', 'Sector basket', 'ETF', '2023 · Q1'],
-      ['MERD', 'Meridian Health', 'Health', 'Mega cap', 'Equity', '2017 · Q4'],
-      ['TLVN', 'Tolvan Metals', 'Materials', 'Small cap', 'Equity', '2020 · Q3'],
-      ['QSTX', 'Questix Data', 'Technology', 'Large cap', 'Equity', '2015 · Q3']
+      ['TAP1', 'Practice tape', 'Industrials', 'Mid cap', 'Equity', 'Simulated'],
+      ['TAP2', 'Practice tape', 'Materials', 'Small cap', 'Equity', 'Simulated'],
+      ['TAP3', 'Practice tape', 'Technology', 'Sector basket', 'ETF', 'Simulated'],
+      ['TAP4', 'Practice tape', 'Consumer', 'Mid cap', 'Equity', 'Simulated'],
+      ['TAP5', 'Practice tape', 'Energy', 'Large cap', 'Equity', 'Simulated'],
+      ['TAP6', 'Practice tape', 'Transport', 'Small cap', 'Equity', 'Simulated'],
+      ['TAP7', 'Practice tape', 'Financials', 'Sector basket', 'ETF', 'Simulated'],
+      ['TAP8', 'Practice tape', 'Health', 'Mega cap', 'Equity', 'Simulated'],
+      ['TAP9', 'Practice tape', 'Materials', 'Small cap', 'Equity', 'Simulated'],
+      ['TAP0', 'Practice tape', 'Technology', 'Large cap', 'Equity', 'Simulated']
     ][(idx || 0) % 10];
     return {
       id: seed, candles: cs, anchor: anchor, ret: ret, outcome: ret >= 0 ? 'Long' : 'Short',
@@ -235,30 +270,105 @@ export class TapeEngine {
       crowd: Math.round(30 + rng() * 42), ind: ind, insight: this.insightFor(trend, oc, ind),
       ticker: IDS[0], name: IDS[1], sector: IDS[2], cap: IDS[3], type: IDS[4], period: IDS[5],
       tf: this.cfgNow.tf + ' bars',
+      live: false,
       arch: trend === 'sideways' ? 'Range squeeze' : lined ? 'Momentum run'
         : (diff === 'Deceptive' || diff === 'Hard') ? 'Shakeout reversal' : 'Trend exhaustion'
     };
   }
-  buildSession() {
-    return [[7, 'up', 0.7], [13, 'up', 1.0], [23, 'down', 0.9], [31, 'sideways', 0.8], [41, 'down', 1.2],
-      [53, 'up', 1.1], [61, 'sideways', 1.5], [71, 'up', 1.3], [83, 'down', 1.6], [97, 'up', 0.6]]
-      .map((a, i) => this.gen(a[0], a[1], a[2], i));
+  buildSession(seed) {
+    const base = seed || 1;
+    const trends = ['up', 'down', 'sideways'];
+    return Array.from({ length: 10 }, (_, i) => {
+      const s = (base + i * 7919) >>> 0;
+      const r = this.mkRng(s);
+      const trend = trends[Math.floor(r() * 3)];
+      const vol = 0.6 + r() * 1.1;
+      return this.gen(s, trend, vol, i);
+    });
+  }
+  playerKey() {
+    return playerId(this.state.email || '', !!this.state.isGuest, this.guestId || '');
+  }
+  skipFor(date) {
+    const p = (date || '') + ':';
+    return Array.from(this.skipLots).filter((x) => x.startsWith(p)).map((x) => x.slice(p.length));
+  }
+  async refreshBook() {
+    try {
+      const probe = await fetchTapeDay(this.playerKey(), []);
+      const date = probe.date || '';
+      const skip = Array.from(new Set([...(date ? await playedLocal(date) : []), ...this.skipFor(date)]));
+      const day = date ? await fetchTapeDay(this.playerKey(), skip) : probe;
+      const ready = day.ok && day.reason === 'ready' && day.lotsTotal > 0;
+      this.setState({
+        tapeDate: day.date || '',
+        lotsTotal: day.lotsTotal || 0,
+        lotsPlayed: day.lotsPlayed || 0,
+        lotsLeft: ready ? day.lotsLeft : null,
+        bookDone: ready && day.lotsLeft <= 0
+      });
+    } catch {
+      this.setState({ lotsLeft: null, bookDone: false });
+    }
+  }
+  async markLotPlayed() {
+    const date = this.state.tapeDate;
+    const lotId = this.state.tapeLotId;
+    if (!date || !lotId) return;
+    this.skipLots.add(date + ':' + lotId);
+    try {
+      await markPlayedLocal(date, lotId);
+      await postTapePlayed(this.playerKey(), lotId);
+    } catch {}
+    this.refreshBook();
   }
   async loadTape() {
     const gen = ++this.tapeGen;
-    this.setState({ tapeLoading: true });
-    const fallback = this.buildSession();
+    const seed = mixSeed(dayKey(), this.cfgNow.tf, this.cfgNow.horizon, this.state.plays, Date.now());
+    this.waitCopy = TAPE_WAIT[Math.floor(Math.random() * TAPE_WAIT.length)];
+    this.setState({ tapeLoading: true, tapeReady: false, tapeLotId: null });
+    const fallback = this.buildSession(seed);
+    this.charts = fallback;
+    const skip = Array.from(new Set([...(this.state.tapeDate ? await playedLocal(this.state.tapeDate) : []), ...this.skipFor(this.state.tapeDate)]));
     try {
-      const live = await warehouseChart(this.cfgNow, this.VIS, this.FUT, this);
+      const next = await fetchTapeNext(this.playerKey(), skip);
+      if (gen !== this.tapeGen) return;
+      if (next.reason === 'done') {
+        this.setState({ view: 'ready', tapeLoading: false, tapeReady: false, bookDone: true, lotsLeft: 0 });
+        this.flash("Today's book is done");
+        return;
+      }
+      if (next.ok && next.charts && next.charts.length >= 10 && next.lot) {
+        const lotId = next.lot.id;
+        this.charts = next.charts.slice(0, 10).map((c) => dailyToPk(c, this, lotId));
+        const vis = next.charts[0].vis || 90;
+        const fut = next.charts[0].horizon || this.cfgNow.horizon;
+        this.VIS = vis;
+        this.FUT = fut;
+        this.setState({
+          tapeLoading: false, tapeReady: true, tapeLotId: lotId,
+          tapeDate: next.date || this.state.tapeDate, bookDone: false
+        });
+        return;
+      }
+    } catch {}
+    if (this.state.bookDone) {
+      this.setState({ tapeLoading: false, tapeReady: false });
+      return;
+    }
+    this.VIS = 90;
+    this.FUT = this.cfgNow.horizon;
+    try {
+      const live = await warehouseChart(this.cfgNow, this.VIS, this.FUT, this, seed);
       if (gen !== this.tapeGen) return;
       this.charts = fallback.map((fb, i) => live[i] || fb);
       const n = live.filter(Boolean).length;
-      this.setState({ tapeLoading: false, tapeReady: n > 0 });
+      this.setState({ tapeLoading: false, tapeReady: n > 0, tapeLotId: null });
       if (n < 10) this.flash(n ? ('Loaded ' + n + '/10 live tapes') : 'Live tape failed — using backup');
     } catch (e) {
       if (gen !== this.tapeGen) return;
       this.charts = fallback;
-      this.setState({ tapeLoading: false, tapeReady: false });
+      this.setState({ tapeLoading: false, tapeReady: false, tapeLotId: null });
       this.flash('Live tape failed — using backup');
     }
   }
@@ -321,7 +431,7 @@ export class TapeEngine {
   }
   next() {
     const s = this.state;
-    if (s.busted || s.round + 1 >= 10) { this.stopClock(); this.setState({ view: 'recap', askIn: s.askIn - 1 }); return; }
+    if (s.busted || s.round + 1 >= 10) { this.stopClock(); this.setState({ view: 'recap', askIn: s.askIn - 1 }); this.markLotPlayed(); return; }
     this.setState({ round: s.round + 1, phase: 'observe', reveal: 0, direction: null, wager: 0, wagerPct: 0, correct: null, delta: 0, dx: 0, dy: 0, fly: null, timedOut: false, cardPg: 0 });
     this.startClock();
   }
@@ -333,12 +443,25 @@ export class TapeEngine {
       correct: null, delta: 0, busted: false, runStreak: 0, timedOut: false, cardPg: 0
     });
     if (view === 'run') {
+      if (this.state.bookDone) {
+        this.setState({ view: 'ready' });
+        this.flash("Today's book is done");
+        return;
+      }
       const plays = this.state.plays + 1;
-      const coach = plays <= 3;
+      const coach = plays === 1;
       this.setState({ plays: plays, coach: coach });
       clearTimeout(this.ct);
-      if (coach) { this.setState({ tLeft: this.timerSecs() }); this.ct = setTimeout(() => this.endCoach(), 9400); return; }
-      this.startClock();
+      this.loadTape().then(() => {
+        if (this.state.view !== 'run') return;
+        if (this.state.coach) {
+          this.setState({ tLeft: this.timerSecs() });
+          this.ct = setTimeout(() => this.endCoach(), 9400);
+          return;
+        }
+        this.startClock();
+      });
+      return;
     }
   }
   endCoach() {
@@ -724,18 +847,30 @@ export class TapeEngine {
       isSetup: s.tab === 'play' && s.view === 'setup',
       isReady: s.tab === 'play' && s.view === 'ready',
       isRun: isRun, isRecap: s.tab === 'play' && s.view === 'recap',
+      tapeWait: isRun && s.tapeLoading,
+      tapeWaitKicker: this.waitCopy.k,
+      tapeWaitLine: this.waitCopy.l,
+      tapeWaitBy: this.waitCopy.by,
       isRanks: s.tab === 'ranks', isYou: s.tab === 'you',
 
       /* accounts */
-      needHandle: s.view === 'intro' && !s.handleSet,
+      needHandle: !!s.renamingHandle,
       handle: s.handle, handleDraft: s.handleDraft,
       handleInitial: (s.handle || 'Y').charAt(0),
       handleLeft: (14 - (s.handleDraft || '').length) + '',
+      displayName: s.displayName || s.handle,
+      accountEmail: s.isGuest ? 'Guest · saved on this device' : (s.email || ''),
+      goGuest: () => this.continueGuest(),
       onHandleInput: e => this.setState({ handleDraft: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 14) }),
       shuffleHandle: () => this.setState({ handleDraft: this.suggestHandle() }),
-      acceptHandle: () => this.setState({ handle: (s.handleDraft || 'KESTREL_88'), handleSet: true }),
-      useGCName: () => this.setState({ gcOn: true, handle: 'tapehand_7', handleSet: true, gcSheet: false }),
-      renameHandle: () => this.setState({ tab: 'play', view: 'intro', handleSet: false, handleDraft: s.handle }),
+      acceptHandle: () => {
+        const nick = (s.handleDraft || 'KESTREL_88');
+        this.setState({ handle: nick, handleSet: true, renamingHandle: false });
+        if (s.email) updateNick(s.email, nick);
+      },
+      useGCName: () => this.setState({ gcOn: true, handle: 'tapehand_7', handleSet: true, gcSheet: false, renamingHandle: false }),
+      renameHandle: () => this.setState({ renamingHandle: true, handleDraft: s.handle }),
+      signOut: () => this.signOut(),
       ranksLocked: !s.gcOn,
       ranksBlur: s.gcOn ? 'none' : 'blur(7px) saturate(.7)',
       ranksCap: s.gcOn ? 'none' : '300px',
@@ -769,7 +904,7 @@ export class TapeEngine {
       doDelete: () => { this.setState({ delConfirm: false, cards: 0, streakDays: 0, backedUp: false }); this.flash('Everything deleted. Starting from scratch.'); },
       toastOn: !!s.toast, toast: s.toast,
       cards: s.cards,
-      navOn: !isRun && !(s.tab === 'play' && (s.view === 'intro' || s.view === 'howto' || s.view === 'setup')),
+      navOn: !isRun && s.view !== 'auth' && !(s.tab === 'play' && (s.view === 'intro' || s.view === 'howto' || s.view === 'setup')),
       isObserve: s.phase === 'observe', isReveal: s.phase === 'reveal', isResult: s.phase === 'result',
       showRail: s.phase !== 'result',
       navPlay: s.tab === 'play' ? C.brand : C.faint, navRanks: s.tab === 'ranks' ? C.brand : C.faint, navYou: s.tab === 'you' ? C.brand : C.faint,
@@ -777,7 +912,11 @@ export class TapeEngine {
       navRanksBg: s.tab === 'ranks' ? 'rgba(138,156,255,.14)' : 'transparent',
       navYouBg: s.tab === 'you' ? 'rgba(138,156,255,.14)' : 'transparent',
       goPlay: () => this.setState({ tab: 'play' }), goRanks: () => this.setState({ tab: 'ranks' }), goYou: () => this.setState({ tab: 'you' }),
-      onPlay: () => this.setState({ view: 'ready' }), goHowto: () => this.setState({ view: 'howto' }),
+      onPlay: () => this.setState({ view: s.signedIn ? 'ready' : 'intro' }),
+      goSignIn: () => this.setState({ view: 'auth', authMode: 'signup', tab: 'play' }),
+      goLogin: () => this.setState({ view: 'auth', authMode: 'login', tab: 'play' }),
+      closeAuth: () => this.setState({ view: 'intro', tab: 'play' }),
+      goHowto: () => this.setState({ view: 'howto' }),
       goSetup: () => this.setState({ tab: 'play', view: 'setup' }),
       savePlay: () => this.setState({ view: 'ready' }),
       toggleAuto: () => this.setCfg({ autoWager: !cfg.autoWager }),
@@ -792,7 +931,11 @@ export class TapeEngine {
       matchLabel: matchN.toLocaleString() + ' charts match',
       windowLine: 'Calling ' + cfg.horizon + (cfg.horizon === 1 ? ' bar' : ' bars') + ' past the cut on ' + cfg.tf + ' — a ' + winLabel(cfg.horizon, cfg.tf) + ' window.',
       cfgSummary: cfg.diff.toUpperCase() + ' · +' + cfg.horizon + (cfg.horizon === 1 ? ' BAR' : ' BARS') + ' · ' + cfg.tf,
-      clockOn: s.phase === 'observe' && !s.coach,
+      bookDone: !!s.bookDone,
+      lotsLine: s.lotsLeft == null ? '' : (s.bookDone ? "Today's book is done" : s.lotsLeft + ' of ' + s.lotsTotal + ' lots left'),
+      startLabel: s.bookDone ? 'Come back tomorrow' : "Start today's ladder",
+      startDisabled: !!s.bookDone,
+      clockOn: s.phase === 'observe' && !s.coach && !s.tapeLoading,
       clockLabel: '0:' + String(s.tLeft).padStart(2, '0'),
       clockColor: clockColor,
       clockW: Math.max(0, Math.round((s.tLeft / tmax) * 100)) + '%',
@@ -802,7 +945,7 @@ export class TapeEngine {
       tfLabel: cfg.tf + ' · +' + cfg.horizon + 'b',
       revPeriod: pk.period,
       horizonLabel: this.FUT + (this.FUT === 1 ? ' bar' : ' bars') + ' · ' + winLabel(this.FUT, cfg.tf),
-      backSplash: () => this.setState({ view: 'intro' }), onStart: () => this.reset('run'),
+      backSplash: () => this.setState({ view: s.signedIn ? 'ready' : 'intro' }), onStart: () => { if (this.state.bookDone) return; this.reset('run'); },
       onExit: () => this.reset('ready'), onNext: () => this.next(), onReplay: () => this.reset('run'),
 
       roundLabel: String(s.round + 1).padStart(2, '0'),
@@ -828,7 +971,7 @@ export class TapeEngine {
       rarityOn: earnedCard, rarityFill: '◆'.repeat(rarityN), rarityDim: '◆'.repeat(5 - rarityN), rarityLabel: rarityLabel,
       cardName: this.cardNameFor(pk),
       cardNameColor: earnedCard ? C.text : '#8892A6',
-      cardMeta: pk.name + ' · ' + pk.period,
+      cardMeta: pk.live ? pk.name + ' · ' + pk.period : 'Simulated tape · not market history',
       auditRows: audit.rows.map(r => ({
         l: r.l, t: r.t, g: r.ok ? '✓' : '✕',
         fg: r.ok ? C.bull : C.bear,
@@ -850,6 +993,7 @@ export class TapeEngine {
       scrollX: +scrollX.toFixed(2),
       scrollTrans: s.reveal > 0 ? 'transform ' + (this.revMs() + 14) + 'ms cubic-bezier(.32,0,.28,1)' : 'none',
       candles: candles, grid: grid, axis: axis,
+      axisHintTop: ((B.p0 + 6) / 844 * 100).toFixed(2) + '%',
       showEma: pk.ind.ema, showBoll: pk.ind.bb,
       ema20: pk.ind.ema ? this.path(pk.ema20, g.X, g.Y, g.ws, g.lastIdx) : '',
       ema50: pk.ind.ema ? this.path(pk.ema50, g.X, g.Y, g.ws, g.lastIdx) : '',
@@ -886,7 +1030,7 @@ export class TapeEngine {
       sealBg: pk.ret >= 0 ? '#0A1912' : '#1A0A10',
       coachOn: s.coach && s.phase === 'observe' && s.round === 0,
       endCoach: () => this.endCoach(),
-      coachLabel: 'Play ' + s.plays + ' of 3 · shown while you learn',
+      coachLabel: 'First ladder · tap anywhere when you are ready',
       bigWin: s.phase === 'result' && s.correct === true && s.wagerPct >= 0.3,
       bigLoss: s.phase === 'result' && s.correct === false && s.wagerPct >= 0.3,
       showResolve: showRes, resX: +resX.toFixed(1), resLineY: +resBot.toFixed(1), resLineBot: B.m1 + 8,
@@ -902,7 +1046,7 @@ export class TapeEngine {
       edgeOpacity: lean ? Math.min(1, prog * 1.05) : 0,
       glowTrans: s.dragging ? 'none' : 'opacity .34s ease',
       armRing: armed ? 'inset 0 0 0 2px rgba(' + leanRGB + ',.7),inset 0 0 70px rgba(' + leanRGB + ',.24)' : 'inset 0 0 0 0 rgba(0,0,0,0)',
-      onDown: e => { if (s.coach || s.phase !== 'observe' || this.busy) return; this.sp = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); this.setState({ dragging: true }); },
+      onDown: e => { if (s.coach || s.tapeLoading || s.phase !== 'observe' || this.busy) return; this.sp = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); this.setState({ dragging: true }); },
       onMove: e => { if (!s.dragging || this.busy) return; this.setState({ dx: e.clientX - this.sp.x, dy: e.clientY - this.sp.y }); },
       onUp: () => {
         if (s.coach) { this.endCoach(); return; }
@@ -942,7 +1086,7 @@ export class TapeEngine {
       deltaLabel: this.signed(s.delta),
       deltaColor: s.delta > 0 ? C.bull : s.delta < 0 ? C.bear : C.amber,
       wagerOnly: s.direction === 'NoTrade' ? '—' : this.money(s.wager),
-      multLabel: pk.payout.toFixed(1) + '×',
+      multLabel: s.direction === 'NoTrade' ? 'no wager' : pk.payout.toFixed(1) + '× wager',
       crowdLabel: pk.crowd + '% got it', insight: pk.insight,
       nextLabel: s.busted ? 'See the damage' : s.round + 1 >= 10 ? 'See session recap' : 'Next chart',
 

@@ -65,20 +65,21 @@ export function Screens({ v }: { v: any }): ReactNode {
               <span style={st("width:5px;height:5px;border-radius:99px;background:#B6A2FF;display:block")}></span>
               <span style={st("font:500 9.5px 'DM Mono';letter-spacing:.06em;color:#8892A6")}>{v.cfgSummary}</span>
             </div>
-            <button className="press" onClick={v.onPlay} style={st("width:100%;border:0;cursor:pointer;padding:19px;border-radius:22px;font:800 17px 'Outfit';letter-spacing:.02em;color:#080A0F;background:linear-gradient(140deg,#B9C4FF,#8A9CFF 60%,#7C8CFF);box-shadow:0 20px 44px -14px rgba(138,156,255,.85),inset 0 1px rgba(255,255,255,.4)")}>PLAY DAILY 10</button>
-            <div style={st("display:flex;gap:9px;margin-top:10px")}>
-              <button className="press" onClick={v.goHowto} style={st("flex:1;border:1px solid rgba(221,231,255,.13);cursor:pointer;padding:14px;border-radius:18px;font:700 13px 'Manrope';color:#9AA6BD;background:rgba(13,17,25,.6)")}>How to play</button>
-              <button className="press" onClick={v.goSetup} style={st("flex:1;border:1px solid rgba(221,231,255,.13);cursor:pointer;padding:14px;border-radius:18px;font:700 13px 'Manrope';color:#9AA6BD;background:rgba(13,17,25,.6);display:flex;align-items:center;justify-content:center;gap:7px")}><span style={st("color:#8A9CFF;font-size:13px")}>⚙</span>Setup</button>
-            </div>
+            <button className="press" onClick={v.goSignIn} style={st("width:100%;border:0;cursor:pointer;padding:19px;border-radius:22px;font:800 17px 'Outfit';letter-spacing:.02em;color:#080A0F;background:linear-gradient(140deg,#B9C4FF,#8A9CFF 60%,#7C8CFF);box-shadow:0 20px 44px -14px rgba(138,156,255,.85),inset 0 1px rgba(255,255,255,.4)")}>SIGN IN</button>
+            <button className="press" onClick={v.goLogin} style={st("width:100%;margin-top:10px;border:1px solid rgba(221,231,255,.13);cursor:pointer;padding:16px;border-radius:20px;font:800 16px 'Outfit';letter-spacing:.02em;color:#F0F4FF;background:rgba(13,17,25,.6)")}>LOGIN</button>
+            <button className="press" onClick={v.goHowto} style={st("width:100%;margin-top:10px;border:1px solid rgba(221,231,255,.13);cursor:pointer;padding:14px;border-radius:18px;font:700 13px 'Manrope';color:#9AA6BD;background:rgba(13,17,25,.6)")}>How to play</button>
             <p style={st("font:400 9.5px/1.55 'Manrope';color:#4E586D;text-align:center;margin:13px 0 0")}>Real historical price action, anonymized until you call · AlgoBrute Datamart<br />A skill game — not investment advice.</p>
+            <button type="button" className="press guest-link" onClick={v.goGuest}>Continue as guest</button>
           </div>
+        </div>
+      )}
 
-          {v.needHandle && (
+      {v.needHandle && (
             <div style={st("position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(4,6,11,.82)")}>
               <div className="sheet" style={st("padding:20px 20px 26px;border-radius:28px 28px 0 0;background:linear-gradient(180deg,#131A2A,#0A0D16 42%);border-top:1px solid rgba(221,231,255,.12);box-shadow:0 -26px 60px -18px rgba(0,0,0,.95)")}>
-                <div style={st("font:800 8.5px 'Manrope';letter-spacing:.24em;color:#B6A2FF")}>BEFORE YOUR FIRST CALL</div>
-                <div style={st("font:800 23px 'Outfit';letter-spacing:-.02em;margin-top:5px")}>Pick a tape name</div>
-                <p style={st("font:400 11.5px/1.55 'Manrope';color:#8892A6;margin:5px 0 0;text-wrap:pretty")}>It's what the leaderboard calls you. Keep the one we picked or type your own.</p>
+                <div style={st("font:800 8.5px 'Manrope';letter-spacing:.24em;color:#B6A2FF")}>NICKNAME</div>
+                <div style={st("font:800 23px 'Outfit';letter-spacing:-.02em;margin-top:5px")}>Preferred nickname</div>
+                <p style={st("font:400 11.5px/1.55 'Manrope';color:#8892A6;margin:5px 0 0;text-wrap:pretty")}>It's what the leaderboard calls you.</p>
                 <div style={st("display:flex;align-items:center;gap:8px;margin-top:14px")}>
                   <div style={st("flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:4px 12px 4px 14px;border-radius:16px;background:#070910;border:1.5px solid rgba(138,156,255,.4)")}>
                     <input value={v.handleDraft} onChange={v.onHandleInput} maxLength="14" spellCheck={false} style={st("flex:1;min-width:0;background:none;border:0;outline:none;font:500 17px 'DM Mono';letter-spacing:.02em;color:#F0F4FF;padding:12px 0")} />
@@ -86,14 +87,10 @@ export function Screens({ v }: { v: any }): ReactNode {
                   </div>
                   <button className="press" onClick={v.shuffleHandle} title="Suggest another" style={st("flex:none;width:48px;height:48px;cursor:pointer;border-radius:15px;border:1px solid rgba(221,231,255,.12);background:#0D1119;font:400 17px 'Manrope';color:#9AA6BD;line-height:1")}>↻</button>
                 </div>
-                <button className="press" onClick={v.acceptHandle} style={st("width:100%;margin-top:14px;border:0;cursor:pointer;padding:16px;border-radius:19px;font:700 15px 'Outfit';color:#080A0F;background:linear-gradient(140deg,#A9B6FF,#8A9CFF);box-shadow:0 16px 36px -14px rgba(138,156,255,.8)")}>Play as {v.handleDraft}</button>
-                <button className="press" onClick={v.useGCName} style={st("width:100%;margin-top:10px;border:0;cursor:pointer;padding:2px;font:500 11.5px 'Manrope';color:#8892A6;background:none")}>or use my Game Center name</button>
-                <p style={st("font:400 9.5px/1.5 'Manrope';color:#4E586D;text-align:center;margin:12px 0 0")}>No account needed. Progress stays on this device until you back it up.</p>
+                <button className="press" onClick={v.acceptHandle} style={st("width:100%;margin-top:14px;border:0;cursor:pointer;padding:16px;border-radius:19px;font:700 15px 'Outfit';color:#080A0F;background:linear-gradient(140deg,#A9B6FF,#8A9CFF);box-shadow:0 16px 36px -14px rgba(138,156,255,.8)")}>Save {v.handleDraft}</button>
               </div>
             </div>
           )}
-        </div>
-      )}
 
 
       {v.isSetup && (
@@ -109,9 +106,9 @@ export function Screens({ v }: { v: any }): ReactNode {
           <div style={st("font:800 9px 'Manrope';letter-spacing:.24em;color:#66728A;margin:20px 0 8px")}>DIFFICULTY</div>
           <div style={st("display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px")}>
             {v.diffOpts.map((d, _i) => (
-              <button className="press" onClick={v.d.on} style={st(`cursor:pointer;padding:13px 4px;border-radius:16px;background:${v.d.bg};border:1.5px solid ${v.d.bd};display:flex;flex-direction:column;align-items:center;gap:3px`)}>
-                <span style={st(`font:700 12.5px 'Outfit';letter-spacing:.07em;color:${v.d.fg}`)}>{v.d.l}</span>
-                <span style={st(`font:500 8.5px 'DM Mono';color:${v.d.sub}`)}>{v.d.s}</span>
+              <button className="press" onClick={d.on} style={st(`cursor:pointer;padding:13px 4px;border-radius:16px;background:${d.bg};border:1.5px solid ${d.bd};display:flex;flex-direction:column;align-items:center;gap:3px`)}>
+                <span style={st(`font:700 12.5px 'Outfit';letter-spacing:.07em;color:${d.fg}`)}>{d.l}</span>
+                <span style={st(`font:500 8.5px 'DM Mono';color:${d.sub}`)}>{d.s}</span>
               </button>
             ))}
           </div>
@@ -324,7 +321,7 @@ export function Screens({ v }: { v: any }): ReactNode {
             </div>
             <div style={st("display:flex;gap:4px")}>
               {v.streakCells.map((d, _i) => (
-                <div style={st(`flex:1;height:30px;border-radius:7px;background:${v.d.bg};border:1px solid ${v.d.bd};display:flex;align-items:center;justify-content:center;font:500 8px 'DM Mono';color:${v.d.fg}`)}>{v.d.label}</div>
+                <div style={st(`flex:1;height:30px;border-radius:7px;background:${d.bg};border:1px solid ${d.bd};display:flex;align-items:center;justify-content:center;font:500 8px 'DM Mono';color:${d.fg}`)}>{d.label}</div>
               ))}
             </div>
             <div style={st("display:flex;align-items:center;gap:9px;margin-top:13px;padding-top:13px;border-top:1px solid rgba(221,231,255,.07)")}>
@@ -363,15 +360,13 @@ export function Screens({ v }: { v: any }): ReactNode {
             </div>
           </div>
 
-          <div style={st("margin-top:auto;padding-top:16px")}>
+            <div style={st("margin-top:auto;padding-top:16px")}>
             <div style={st("display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px")}>
               <span style={st("width:5px;height:5px;border-radius:99px;background:#B6A2FF;display:block")}></span>
               <span style={st("font:500 9.5px 'DM Mono';letter-spacing:.06em;color:#8892A6")}>{v.cfgSummary}</span>
             </div>
-            <div style={st("display:flex;gap:9px")}>
-              <button className="press" onClick={v.goSetup} style={st("width:56px;flex:none;border:1px solid rgba(221,231,255,.12);cursor:pointer;border-radius:19px;background:#0D1119;color:#8A9CFF;font-size:17px;line-height:1")}>⚙</button>
-              <button className="press" onClick={v.onStart} style={st("flex:1;border:0;cursor:pointer;padding:17px;border-radius:19px;font:700 15px 'Outfit';color:#080A0F;background:linear-gradient(140deg,#A9B6FF,#8A9CFF);box-shadow:0 16px 36px -14px rgba(138,156,255,.8)")}>Start today's ladder</button>
-            </div>
+            {v.lotsLine ? <div style={st("font:500 11px 'Manrope';color:#9AA6BD;text-align:center;margin-bottom:10px")}>{v.lotsLine}</div> : null}
+            <button className="press" disabled={v.startDisabled} onClick={v.onStart} style={st(`width:100%;border:0;cursor:${v.startDisabled ? 'default' : 'pointer'};padding:17px;border-radius:19px;font:700 15px 'Outfit';color:#080A0F;background:${v.startDisabled ? '#2A3348' : 'linear-gradient(140deg,#A9B6FF,#8A9CFF)'};box-shadow:${v.startDisabled ? 'none' : '0 16px 36px -14px rgba(138,156,255,.8)'};opacity:${v.startDisabled ? '.7' : '1'}`)}>{v.startLabel}</button>
           </div>
         </div>
       )}
@@ -392,7 +387,7 @@ export function Screens({ v }: { v: any }): ReactNode {
             </defs>
 
             {v.grid.map((g, _i) => (
-              <line x1="6" x2="346" y1={v.g.y} y2={v.g.y} stroke="rgba(255,255,255,.04)" strokeWidth="1" />
+              <line x1="6" x2="346" y1={g.y} y2={g.y} stroke="rgba(255,255,255,.04)" strokeWidth="1" />
             ))}
             {v.momRefs.map((r, _i) => (
               <line x1="6" x2="346" y1={r.y} y2={r.y} stroke="rgba(138,156,255,.22)" strokeWidth="1" strokeDasharray="2,3" />
@@ -465,8 +460,9 @@ export function Screens({ v }: { v: any }): ReactNode {
           </svg>
 
           <div style={st("position:absolute;inset:0;z-index:12;pointer-events:none")}>
+            <span style={st(`position:absolute;left:90%;top:${v.axisHintTop};font:800 7px 'Manrope';letter-spacing:.16em;color:#5A6478;white-space:nowrap`)}>VS CUT</span>
             {v.axis.map((a, _i) => (
-              <span style={st(`position:absolute;left:90%;top:${v.a.top};transform:translateY(-50%);font:400 8.6px 'DM Mono';color:#5A6478;white-space:nowrap`)}>{v.a.label}</span>
+              <span style={st(`position:absolute;left:90%;top:${a.top};transform:translateY(-50%);font:400 8.6px 'DM Mono';color:#5A6478;white-space:nowrap`)}>{a.label}</span>
             ))}
             {v.momRefs.map((r, _i) => (
               <span style={st(`position:absolute;left:90%;top:${r.top};transform:translateY(-50%);font:400 7.6px 'DM Mono';color:#5A6478`)}>{r.label}</span>
@@ -540,7 +536,7 @@ export function Screens({ v }: { v: any }): ReactNode {
               <span style={st("font:500 10px 'DM Mono';color:#8892A6")}>{v.synthId}</span>
               <div style={st("display:flex;align-items:center;gap:9px;margin-left:auto")}>
                 {v.legend.map((l, _i) => (
-                  <span style={st("display:flex;align-items:center;gap:4px")}><span style={st(`width:12px;border-top:2px ${v.l.dash} ${v.l.color};display:inline-block`)}></span><span style={st("font:700 8.5px 'Manrope';letter-spacing:.04em;color:#8892A6")}>{v.l.label}</span></span>
+                  <span style={st("display:flex;align-items:center;gap:4px")}><span style={st(`width:12px;border-top:2px ${l.dash} ${l.color};display:inline-block`)}></span><span style={st("font:700 8.5px 'Manrope';letter-spacing:.04em;color:#8892A6")}>{l.label}</span></span>
                 ))}
               </div>
             </div>
@@ -614,6 +610,16 @@ export function Screens({ v }: { v: any }): ReactNode {
                 ))}
               </div>
               <p style={st("font:400 10.5px 'Manrope';letter-spacing:.16em;color:#4E586D;text-align:center;margin:11px 0 0")}>TAPE ROLLING…</p>
+            </div>
+          )}
+
+          {v.tapeWait && (
+            <div style={st("position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px;background:rgba(7,9,16,.78);pointer-events:none")}>
+              <p style={st("font:800 9px 'Manrope';letter-spacing:.22em;color:#66728A;margin:0")}>{v.tapeWaitKicker}</p>
+              <p style={st("font:600 15px/1.35 'Outfit';color:#C6CFE0;margin:10px 0 0;text-align:center;text-wrap:pretty")}>{v.tapeWaitLine}</p>
+              {v.tapeWaitBy ? (
+                <p style={st("font:500 11px 'Manrope';color:#8892A6;margin:10px 0 0")}>— {v.tapeWaitBy}</p>
+              ) : null}
             </div>
           )}
 
@@ -867,7 +873,7 @@ export function Screens({ v }: { v: any }): ReactNode {
               <path d={v.curveArea} fill={v.curveFill} />
               <path d={v.curvePath} fill="none" stroke={v.curveStroke} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               {v.curveDots.map((d, _i) => (
-                <circle cx={v.d.x} cy={v.d.y} r={v.d.r} fill={v.d.fill} stroke="#111622" strokeWidth="1.2" />
+                <circle cx={d.x} cy={d.y} r={d.r} fill={d.fill} stroke="#111622" strokeWidth="1.2" />
               ))}
             </svg>
           </div>
@@ -1048,8 +1054,8 @@ export function Screens({ v }: { v: any }): ReactNode {
             <div style={st("width:60px;height:60px;flex:none;border-radius:19px;background:linear-gradient(140deg,#A9B6FF,#B6A2FF);display:flex;align-items:center;justify-content:center;font:800 25px 'Outfit';color:#080A0F;box-shadow:0 14px 30px -12px rgba(138,156,255,.7)")}>{v.handleInitial}</div>
             <div style={st("min-width:0")}>
               <div style={st("font:800 21px 'Outfit';letter-spacing:-.02em")}>{v.handle}</div>
-              <div style={st("font:400 11.5px 'Manrope';color:#B6A2FF;margin-top:2px")}>Tape Reader · Top 18%</div>
-              <div style={st("font:400 10.5px 'Manrope';color:#66728A;margin-top:2px")}>247 rounds · 18 this week</div>
+              <div style={st("font:400 11.5px 'Manrope';color:#B6A2FF;margin-top:2px")}>{v.displayName}</div>
+              <div style={st("font:400 10.5px 'Manrope';color:#66728A;margin-top:2px")}>{v.accountEmail}</div>
             </div>
           </div>
 
@@ -1060,7 +1066,7 @@ export function Screens({ v }: { v: any }): ReactNode {
             </div>
             <div style={st("display:flex;gap:4px")}>
               {v.streakCells.map((d, _i) => (
-                <div style={st(`flex:1;height:32px;border-radius:7px;background:${v.d.bg};border:1px solid ${v.d.bd};display:flex;align-items:center;justify-content:center;font:500 8px 'DM Mono';color:${v.d.fg}`)}>{v.d.label}</div>
+                <div style={st(`flex:1;height:32px;border-radius:7px;background:${d.bg};border:1px solid ${d.bd};display:flex;align-items:center;justify-content:center;font:500 8px 'DM Mono';color:${d.fg}`)}>{d.label}</div>
               ))}
             </div>
           </div>
@@ -1068,9 +1074,9 @@ export function Screens({ v }: { v: any }): ReactNode {
           <div style={st("display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px")}>
             {v.youStats.map((s, _i) => (
               <div style={st("padding:13px 14px;border-radius:17px;background:#0D1119;border:1px solid rgba(221,231,255,.08)")}>
-                <div style={st("font:400 10.5px 'Manrope';color:#9AA6BD")}>{v.s.l}</div>
-                <div style={st(`font:700 19px 'DM Mono';letter-spacing:-.03em;margin-top:3px;color:${v.s.c}`)}>{v.s.v}</div>
-                <div style={st("font:400 9.5px 'Manrope';color:#4E586D;margin-top:2px")}>{v.s.s}</div>
+                <div style={st("font:400 10.5px 'Manrope';color:#9AA6BD")}>{s.l}</div>
+                <div style={st(`font:700 19px 'DM Mono';letter-spacing:-.03em;margin-top:3px;color:${s.c}`)}>{s.v}</div>
+                <div style={st("font:400 9.5px 'Manrope';color:#4E586D;margin-top:2px")}>{s.s}</div>
               </div>
             ))}
           </div>
@@ -1126,6 +1132,13 @@ export function Screens({ v }: { v: any }): ReactNode {
                 </div>
                 <button className="press" onClick={v.onRestore} style={st("flex:none;cursor:pointer;padding:7px 12px;border-radius:99px;border:1px solid rgba(221,231,255,.12);background:#111622;font:700 10px 'Manrope';color:#9AA6BD")}>Restore</button>
               </div>
+              <button className="press" onClick={v.signOut} style={st("width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:15px;background:#0D1119;border:1px solid rgba(221,231,255,.08)")}>
+                <span style={st("width:26px;height:26px;flex:none;border-radius:9px;background:rgba(138,156,255,.14);display:flex;align-items:center;justify-content:center;font:700 11px 'DM Mono';color:#A9B6FF")}>→</span>
+                <span style={st("flex:1;min-width:0")}>
+                  <span style={st("display:block;font:700 12px 'Manrope'")}>Sign out</span>
+                  <span style={st("display:block;font:400 10.5px 'Manrope';color:#8892A6")}>Back to email and Gmail code</span>
+                </span>
+              </button>
               <button className="press" onClick={v.askDelete} style={st("width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:15px;background:rgba(255,92,122,.06);border:1px solid rgba(255,92,122,.22)")}>
                 <span style={st("width:26px;height:26px;flex:none;border-radius:9px;background:rgba(255,92,122,.14);display:flex;align-items:center;justify-content:center;font:700 12px 'DM Mono';color:#FF5C7A")}>✕</span>
                 <span style={st("flex:1;min-width:0")}>

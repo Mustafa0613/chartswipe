@@ -39,7 +39,7 @@ CAMEL_ATTR = {
 
 def expr(token: str) -> str:
     token = token.strip()
-    if token.startswith("o.") or token.startswith("c.") or token.startswith("r.") or token.startswith("p.") or token.startswith("m.") or token.startswith("b.") or token.startswith("t."):
+    if re.match(r"^[a-z]\.", token):
         return token
     return "v." + token
 
